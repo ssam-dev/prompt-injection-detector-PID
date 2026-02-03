@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Dashboard - Prompt Injection Detector</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="dashboard-header sticky">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="logo-icon">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 11V7M12 15h.01"/>
+          </svg>
+          <div>
+            <h1>Security Dashboard</h1>
+            <span class="subtitle">Prompt Injection Detector</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-center">
+        <!-- Global Time Filter -->
+        <div class="time-filter-group" role="group" aria-label="Time range filter">
+          <button class="time-filter-btn active" data-range="today">Today</button>
+          <button class="time-filter-btn" data-range="7">7 Days</button>
+          <button class="time-filter-btn" data-range="30">30 Days</button>
+          <button class="time-filter-btn" data-range="custom">Custom</button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- System Status -->
+        <div class="system-status" id="systemStatus">
+          <span class="status-dot healthy"></span>
+          <span class="status-text">System Healthy</span>
+        </div>
+
+        <!-- Dark Mode Toggle -->
+        <button id="darkModeToggle" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle dark mode">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        
+        <!-- Actions Dropdown -->
+        <div class="dropdown">
+          <button id="actionsMenuBtn" class="icon-btn" title="Actions" aria-label="Actions menu" aria-haspopup="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="1"/>
+              <circle cx="12" cy="5" r="1"/>
+              <circle cx="12" cy="19" r="1"/>
+            </svg>
+          </button>
+          <div class="dropdown-menu" id="actionsMenu">
+            <button class="dropdown-item" id="refreshBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+              </svg>
+              Refresh Data
+            </button>
+            <button class="dropdown-item" id="exportBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+              </svg>
+              Export Statistics
+            </button>
+            <button class="dropdown-item" id="manageDataBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Manage Data
+            </button>
+            <button class="dropdown-item" id="loadSampleDataBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+              Load Sample Data
+            </button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item" id="settingsBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 1v6m0 6v6"/>
+              </svg>
+              Settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <!-- Top Metrics Cards with Improved Hierarchy -->
+    <section class="metrics-section">
+      <!-- Primary Metric - Most Important -->
+      <div class="metric-card primary">
+        <div class="metric-header">
+          <div class="metric-icon critical">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <span class="metric-badge">Priority</span>
+        </div>
+        <div class="metric-content">
+          <h3 class="metric-label">Threats Today</h3>
+          <p class="metric-value large" id="todayThreats">
+            <span class="loading-skeleton">0</span>
+          </p>
+          <p class="metric-help">Active threats detected in the last 24 hours</p>
+          <div class="metric-trend" id="todayTrend">
+            <span class="trend-indicator up">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
+              </svg>
+              <span>+12%</span>
+            </span>
+            <span class="trend-text">vs yesterday</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary Metrics -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <div class="metric-icon total">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-content">
+          <h3 class="metric-label">Total Threats</h3>
+          <p class="metric-value" id="totalThreats">
+            <span class="loading-skeleton">0</span>
+          </p>
+          <p class="metric-help">All-time threat detections</p>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <div class="metric-icon blocked">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-content">
+          <h3 class="metric-label">Block Rate</h3>
+          <p class="metric-value" id="blockRate">
+            <span class="loading-skeleton">0%</span>
+          </p>
+          <p class="metric-help">Percentage of pages blocked</p>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <div class="metric-icon scans">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </div>
+        </div>
+        <div class="metric-content">
+          <h3 class="metric-label">Pages Scanned</h3>
+          <p class="metric-value" id="totalScans">
+            <span class="loading-skeleton">0</span>
+          </p>
+          <p class="metric-help">Total pages analyzed for threats</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Section with Improved Visualizations -->
+    <section class="charts-section">
+      <!-- Threat Severity Distribution - Segmented Progress Bar -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            </svg>
+            Threat Severity Distribution
+          </h2>
+          <button class="info-btn" data-tooltip="Shows the breakdown of threats by risk level">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+          </button>
+        </div>
+        
+        <!-- Segmented Progress Bar -->
+        <div class="severity-bar-container">
+          <div class="severity-bar" id="severityBar">
+            <div class="severity-segment critical" data-severity="critical" style="width: 0%">
+              <span class="segment-label"></span>
+            </div>
+            <div class="severity-segment high" data-severity="high" style="width: 0%">
+              <span class="segment-label"></span>
+            </div>
+            <div class="severity-segment medium" data-severity="medium" style="width: 0%">
+              <span class="segment-label"></span>
+            </div>
+            <div class="severity-segment low" data-severity="low" style="width: 0%">
+              <span class="segment-label"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Severity Stats Grid -->
+        <div class="severity-stats-grid" id="severityStatsGrid">
+          <div class="severity-stat" data-severity="critical">
+            <div class="severity-stat-header">
+              <span class="severity-dot critical"></span>
+              <span class="severity-name">Critical</span>
+            </div>
+            <div class="severity-stat-value">0</div>
+            <div class="severity-stat-percent">0%</div>
+          </div>
+          <div class="severity-stat" data-severity="high">
+            <div class="severity-stat-header">
+              <span class="severity-dot high"></span>
+              <span class="severity-name">High</span>
+            </div>
+            <div class="severity-stat-value">0</div>
+            <div class="severity-stat-percent">0%</div>
+          </div>
+          <div class="severity-stat" data-severity="medium">
+            <div class="severity-stat-header">
+              <span class="severity-dot medium"></span>
+              <span class="severity-name">Medium</span>
+            </div>
+            <div class="severity-stat-value">0</div>
+            <div class="severity-stat-percent">0%</div>
+          </div>
+          <div class="severity-stat" data-severity="low">
+            <div class="severity-stat-header">
+              <span class="severity-dot low"></span>
+              <span class="severity-name">Low</span>
+            </div>
+            <div class="severity-stat-value">0</div>
+            <div class="severity-stat-percent">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Threat Types with Confidence Indicators -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+            </svg>
+            Top Threat Types
+          </h2>
+          <div class="chart-controls">
+            <select id="categoryLimit" class="chart-filter">
+              <option value="5">Top 5</option>
+              <option value="10" selected>Top 10</option>
+              <option value="15">Top 15</option>
+            </select>
+            <button class="view-samples-btn" id="viewSamplesBtn">
+              View Samples
+            </button>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="categoryChart"></canvas>
+        </div>
+        <div class="classification-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span>"Unknown" threats are patterns that don't match known categories. <a href="#" id="learnMoreLink">Learn more</a></span>
+        </div>
+      </div>
+
+      <!-- Timeline with Spike Detection -->
+      <div class="chart-card full-width">
+        <div class="chart-header">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            Threat Activity Timeline
+          </h2>
+          <div class="chart-controls">
+            <label class="toggle-switch">
+              <input type="checkbox" id="compareToggle">
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Compare with previous period</span>
+            </label>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="timelineChart"></canvas>
+        </div>
+        <div class="timeline-insights" id="timelineInsights">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Most Dangerous Domains - Sortable Table -->
+    <section class="domains-section">
+      <div class="section-header">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          Most Dangerous Domains
+        </h2>
+        <span class="section-subtitle">Sites with the highest threat activity</span>
+      </div>
+      
+      <div class="table-container">
+        <table class="domains-table" id="domainsTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="rank">
+                <span>#</span>
+              </th>
+              <th class="sortable active" data-sort="domain">
+                <span>Domain</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-icon">
+                  <path d="M12 5v14M5 12l7 7 7-7"/>
+                </svg>
+              </th>
+              <th class="sortable" data-sort="count">
+                <span>Threats</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-icon">
+                  <path d="M12 5v14M5 12l7 7 7-7"/>
+                </svg>
+              </th>
+              <th class="sortable" data-sort="severity">
+                <span>Severity</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-icon">
+                  <path d="M12 5v14M5 12l7 7 7-7"/>
+                </svg>
+              </th>
+              <th class="sortable" data-sort="lastSeen">
+                <span>Last Detected</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-icon">
+                  <path d="M12 5v14M5 12l7 7 7-7"/>
+                </svg>
+              </th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="domainsTableBody">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+        
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="domainsEmptyState">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 6v6l4 2"/>
+          </svg>
+          <h3>No Domain Data Yet</h3>
+          <p>Browse some websites to start collecting threat statistics</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Insights Section (Replacing Detailed Stats) -->
+    <section class="insights-section">
+      <div class="section-header">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          Security Insights
+        </h2>
+      </div>
+
+      <div class="insights-grid">
+        <div class="insight-card">
+          <div class="insight-icon most-common">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="insight-content">
+            <h3>Most Common Threat</h3>
+            <div class="insight-value" id="mostCommonThreat">
+              <p class="value-text">-</p>
+              <span class="value-label">No data yet</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-icon week">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+          <div class="insight-content">
+            <h3>This Week</h3>
+            <div class="insight-value" id="weekThreats">
+              <p class="value-text">0</p>
+              <span class="value-label">Threats detected</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-icon last-scan">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="insight-content">
+            <h3>Last Scan</h3>
+            <div class="insight-value" id="lastScan">
+              <p class="value-text">Never</p>
+              <span class="value-label">Most recent activity</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-icon first-scan">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <div class="insight-content">
+            <h3>First Scan</h3>
+            <div class="insight-value" id="firstScan">
+              <p class="value-text">-</p>
+              <span class="value-label">Extension started</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Loading Overlay with Skeleton -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <p class="loading-text">Loading security dashboard...</p>
+      <span class="loading-subtext">Analyzing threat data</span>
+    </div>
+  </div>
+
+  <!-- Manage Data Modal -->
+  <div id="manageDataModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Manage Data</h2>
+        <button class="modal-close" id="closeManageDataModal" aria-label="Close modal">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="warning-box">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <div class="warning-content">
+            <h3>Clear All Statistics?</h3>
+            <p>This will permanently delete:</p>
+            <ul>
+              <li>All threat detection history</li>
+              <li>Domain statistics</li>
+              <li>Scan records</li>
+              <li>Chart data</li>
+            </ul>
+            <p class="warning-note"><strong>This action cannot be undone.</strong> Your extension will continue working, but all historical data will be lost.</p>
+          </div>
+        </div>
+        
+        <div class="confirmation-input">
+          <label for="confirmText">Type <strong>DELETE</strong> to confirm:</label>
+          <input type="text" id="confirmText" placeholder="DELETE" autocomplete="off">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelClearBtn">Cancel</button>
+        <button class="btn btn-danger" id="confirmClearBtn" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          Clear All Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Date Range Modal -->
+  <div id="customDateModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content small">
+      <div class="modal-header">
+        <h2>Custom Date Range</h2>
+        <button class="modal-close" id="closeCustomDateModal" aria-label="Close modal">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="date-inputs">
+          <div class="input-group">
+            <label for="startDate">Start Date</label>
+            <input type="date" id="startDate" class="date-input">
+          </div>
+          <div class="input-group">
+            <label for="endDate">End Date</label>
+            <input type="date" id="endDate" class="date-input">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelDateBtn">Cancel</button>
+        <button class="btn btn-primary" id="applyDateBtn">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Domain Details Modal -->
+  <div id="domainDetailsModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content large">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="modal-icon">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <h2 id="domainDetailsTitle">Domain Details</h2>
+        </div>
+        <button class="modal-close" id="closeDomainDetailsModal" aria-label="Close modal">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="domain-details-content">
+          <!-- Domain Overview -->
+          <div class="detail-section">
+            <h3 class="section-title">Overview</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="detail-label">Total Threats</span>
+                <span class="detail-value" id="detailThreatCount">-</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Highest Severity</span>
+                <span class="detail-value" id="detailSeverity">-</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">First Detected</span>
+                <span class="detail-value" id="detailFirstSeen">-</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Last Detected</span>
+                <span class="detail-value" id="detailLastSeen">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Threat Breakdown -->
+          <div class="detail-section">
+            <h3 class="section-title">Threat Breakdown</h3>
+            <div class="threat-breakdown" id="threatBreakdown">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Recent Threats -->
+          <div class="detail-section">
+            <h3 class="section-title">Recent Threats</h3>
+            <div class="recent-threats-list" id="recentThreatsList">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Threat Timeline -->
+          <div class="detail-section">
+            <h3 class="section-title">Activity Timeline</h3>
+            <div class="timeline-chart-container">
+              <canvas id="domainTimelineChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="closeDomainDetailsBtn">Close</button>
+        <button class="btn btn-danger" id="blockDomainFromDetails">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+          Block Domain
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltips Container -->
+  <div id="tooltip" class="tooltip hidden" role="tooltip"></div>
+
+  <!-- Scripts -->
+  <script src="../lib/chart.min.js"></script>
+  <script src="../utils/stats.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "manifest_version": 3,
+  "name": "Prompt Injection Detector",
+  "version": "2.0.0",
+  "description": "Advanced AI security with cloud sync, auto-block, sandbox testing, and context-aware detection",
+  "permissions": [
+    "notifications",
+    "storage",
+    "activeTab",
+    "scripting",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/patterns.js",
+        "ml/sentiment-analyzer.js",
+        "services/context-aware.js",
+        "services/sandbox.js",
+        "services/auto-block.js",
+        "services/smart-rewrite.js",
+        "content/detector.js",
+        "content/content-script.js"
+      ],
+      "css": [
+        "content/content-styles.css",
+        "content/blocking.css"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/*.png",
+        "icons/*.svg",
+        "content/blocking.css",
+        "ml/sentiment-analyzer.js",
+        "services/*.js",
+        "utils/*.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Injection Detector - Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+
+<body>
+
+  <div class="app-layout">
+    <!-- Sticky Header -->
+    <header class="sticky-header">
+      <div class="brand">
+        <img src="../icons/icon48.png" alt="Logo" class="brand-logo">
+        <div class="brand-name">
+          <h1>Prompt Injection Detector</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="status-badge" id="protectionStatus">
+          <span class="status-dot"></span> Active
+        </span>
+      </div>
+    </header>
+
+    <main class="main-container">
+
+      <!-- LEFT COLUMN: Settings -->
+      <div class="settings-column">
+
+        <!-- Core Protection -->
+        <section class="card">
+          <div class="card-header">
+            <svg class="card-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <h2 class="card-title">Core Protection</h2>
+          </div>
+          <div class="card-body">
+            <div class="setting-group">
+              <div class="setting-item">
+                <div class="setting-details">
+                  <label class="setting-label" for="enableExtension">Global Protection</label>
+                  <p class="setting-description">Master switch for all detection features</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="enableExtension" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-details">
+                  <label class="setting-label" for="realTimeScanning">Real-Time Scanning</label>
+                  <p class="setting-description">Scan dynamic content as it loads</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="realTimeScanning" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-details">
+                  <label class="setting-label" for="highlightThreats">Visual Overlays</label>
+                  <p class="setting-description">Highlight suspicious elements on the page</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="highlightThreats" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Advanced Detection -->
+        <section class="card">
+          <div class="card-header">
+            <svg class="card-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
+            <h2 class="card-title">Advanced Detection</h2>
+          </div>
+          <div class="card-body">
+
+            <div class="setting-group">
+              <p class="group-title">Sensitivity & Rules</p>
+
+              <div class="setting-item" style="display:block;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                  <label class="setting-label" for="sensitivityLevel">Sensitivity Level</label>
+                  <span id="sensitivityValue" class="range-value-desc">Medium</span>
+                </div>
+                <div class="range-container">
+                  <input type="range" id="sensitivityLevel" class="range-input" min="0" max="2" step="1" value="1">
+                  <div class="range-labels">
+                    <span>Low</span>
+                    <span>Medium</span>
+                    <span>High</span>
+                  </div>
+                </div>
+                <p class="setting-description" id="sensitivityDesc" style="margin-top:8px;">Balanced protection. Flags
+                  high-confidence threats.</p>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <p class="group-title">Scan Targets</p>
+
+              <div class="setting-item">
+                <div class="setting-details">
+                  <label class="setting-label" for="detectPatterns">Known Patterns</label>
+                  <p class="setting-description">Detect common jailbreaks (e.g. "Do Anything Now")</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="detectPatterns" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-details">
+                  <label class="setting-label" for="detectHiddenText">Hidden Data</label>
+                  <p class="setting-description">Detect text hidden via CSS (white-on-white, 0px font)</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="detectHiddenText" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-item">
+                <div class="setting-details">
+                  <label class="setting-label" for="detectEncoding">Obfuscation</label>
+                  <p class="setting-description">Detect Base64, Hex, and Zero-width characters</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="detectEncoding" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Whitelist -->
+        <section class="card">
+          <div class="card-header">
+            <svg class="card-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h2 class="card-title">Whitelisted Domains</h2>
+          </div>
+          <div class="card-body">
+            <p class="setting-description" style="margin-bottom:12px;">Sites listed here will never be scanned. Use with
+              caution.</p>
+
+            <div class="input-with-button">
+              <input type="text" id="whitelistInput" class="input-field" placeholder="example.com">
+              <button id="addWhitelistBtn" class="btn btn-primary">Add</button>
+            </div>
+
+            <div id="whitelistChips" class="chip-container">
+              <!-- Chips inserted here via JS -->
+              <span class="setting-description" style="padding:4px;" id="emptyWhitelistMsg">No domains
+                whitelisted.</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Stats & Sidebar -->
+      <div class="sidebar-column">
+
+        <!-- Live Stats -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">System Status</h2>
+          </div>
+          <div class="card-body">
+
+            <div class="metric-grid">
+              <div class="metric-card">
+                <span class="metric-value" id="statsTotalThreats">0</span>
+                <span class="metric-label">Threats</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-value" id="statsTotalScans">0</span>
+                <span class="metric-label">Scans</span>
+              </div>
+            </div>
+
+            <button id="exportDataBtn" class="btn btn-secondary" style="width:100%">Export Log Data</button>
+            <button id="resetStatsBtn" class="btn btn-danger-ghost">Reset Statistics</button>
+
+          </div>
+        </section>
+
+        <!-- Notifications Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Notifications</h2>
+          </div>
+          <div class="card-body">
+            <div class="setting-item" style="border:none; padding-top:0;">
+              <div class="setting-details">
+                <label class="setting-label" for="showNotifications">Extension Alerts</label>
+                <p class="setting-description">Notify on detection</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="showNotifications" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <button id="testNotificationBtn" class="btn btn-secondary" style="width:100%; font-size:12px;">Send Test
+              Alert</button>
+          </div>
+        </section>
+
+        <!-- Community Sync -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Community Sync</h2>
+          </div>
+          <div class="card-body">
+            <div class="setting-item" style="border:none; padding-top:0;">
+              <div class="setting-details">
+                <label class="setting-label" for="shareThreats">Share Threats Anonymously</label>
+                <p class="setting-description">Contribute detections to the community database.</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="shareThreats">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="sync-status">
+              <div class="sync-stat">
+                <span class="sync-label">Community Patterns</span>
+                <span class="sync-value" id="communityPatternCount">0</span>
+              </div>
+              <div class="sync-stat">
+                <span class="sync-label">Last Sync</span>
+                <span class="sync-value" id="communityLastSync">Never</span>
+              </div>
+              <div class="sync-stat">
+                <span class="sync-label">Queued Shares</span>
+                <span class="sync-value" id="queuedThreatsCount">0</span>
+              </div>
+            </div>
+            <button id="syncNowBtn" class="btn btn-secondary" style="width:100%; margin-top:12px;">Sync Now</button>
+          </div>
+        </section>
+
+        <!-- About -->
+        <div style="text-align: center; color: var(--text-muted); font-size: 12px; margin-top: auto;">
+          <p>Prompt Injection Detector v1.0.0</p>
+          <div style="margin-top: 8px; display: flex; justify-content: center; gap: 12px;">
+            <a href="#" style="color: inherit; text-decoration: underline;">GitHub</a>
+            <a href="#" style="color: inherit; text-decoration: underline;">Docs</a>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMessage">Settings Saved</span>
+    </div>
+
+  </div>
+
+  <script src="options.js"></script>
+</body>
+
+</html>

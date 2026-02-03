@@ -1,0 +1,255 @@
+/* Auto-Block Overlay Styles */
+
+.pid-block-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pidFadeIn 0.3s ease;
+}
+
+@keyframes pidFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pid-block-modal {
+  background: linear-gradient(135deg, #1e2338 0%, #0a0e27 100%);
+  border: 2px solid #ff3366;
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(255, 51, 102, 0.3);
+  animation: pidSlideUp 0.3s ease;
+}
+
+@keyframes pidSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pid-block-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 51, 102, 0.3);
+}
+
+.pid-block-icon {
+  width: 48px;
+  height: 48px;
+  color: #ff3366;
+  animation: pidPulse 2s ease infinite;
+}
+
+@keyframes pidPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.pid-block-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.pid-block-content {
+  color: #a0a8c0;
+}
+
+.pid-block-content p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.pid-threat-summary {
+  background: rgba(255, 51, 102, 0.1);
+  border: 1px solid rgba(255, 51, 102, 0.3);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.pid-threat-summary strong {
+  display: block;
+  color: #ffffff;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.pid-threat-summary ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pid-threat-summary li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.pid-threat-summary li:last-child {
+  margin-bottom: 0;
+}
+
+.threat-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.severity-critical,
+.severity-high {
+  background: rgba(255, 51, 102, 0.3);
+  color: #ff3366;
+}
+
+.severity-medium {
+  background: rgba(255, 170, 0, 0.3);
+  color: #ffaa00;
+}
+
+.severity-low {
+  background: rgba(0, 212, 255, 0.3);
+  color: #00d4ff;
+}
+
+.pid-block-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.pid-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.pid-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pid-btn-primary {
+  background: #00d4ff;
+  color: #0a0e27;
+  grid-column: 1 / -1;
+}
+
+.pid-btn-primary:hover {
+  background: #00b8e6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4);
+}
+
+.pid-btn-secondary {
+  background: #2a3150;
+  color: #ffffff;
+  border: 1px solid #3a4160;
+}
+
+.pid-btn-secondary:hover {
+  background: #3a4160;
+  transform: translateY(-1px);
+}
+
+.pid-btn-danger {
+  background: #ff3366;
+  color: #ffffff;
+  grid-column: 1 / -1;
+}
+
+.pid-btn-danger:hover {
+  background: #e6295c;
+  transform: translateY(-1px);
+}
+
+.pid-btn:active {
+  transform: translateY(0);
+}
+
+.threat-item {
+  background: rgba(255, 51, 102, 0.1);
+  border: 1px solid rgba(255, 51, 102, 0.2);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  animation: pidSlideIn 0.3s ease;
+}
+
+@keyframes pidSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.threat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.threat-category {
+  font-size: 11px;
+  color: #a0a8c0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.threat-reason {
+  font-size: 12px;
+  color: #ffffff;
+  line-height: 1.5;
+}

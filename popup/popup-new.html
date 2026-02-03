@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PID // SENTINEL - Prompt Injection Detector</title>
+  <link rel="stylesheet" href="popup-new.css">
+</head>
+<body>
+  <!-- Main Container -->
+  <div class="popup-container">
+    
+    <!-- Header with Branding -->
+    <header class="popup-header">
+      <div class="brand">
+        <svg class="brand-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M12 11V7M12 15h.01"/>
+        </svg>
+        <div class="brand-text">
+          <h1 class="brand-name">PID <span class="separator">//</span> SENTINEL</h1>
+          <p class="brand-tagline">Prompt Injection Detector</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- System Status Banner -->
+    <div class="status-banner" id="statusBanner" data-status="operational">
+      <div class="status-indicator">
+        <div class="status-dot"></div>
+        <div class="status-content">
+          <span class="status-label" id="statusLabel">System Operational</span>
+          <span class="status-text" id="statusText">All systems ready for scanning</span>
+        </div>
+      </div>
+      <button class="expand-btn" id="expandStatusBtn" aria-label="Learn more">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Expandable Status Details -->
+    <div class="status-details hidden" id="statusDetails">
+      <div class="detail-card">
+        <h3>Why scanning is restricted?</h3>
+        <ul class="detail-list" id="restrictionReasons">
+          <li>Chrome extensions cannot access internal pages (chrome://, edge://, etc.)</li>
+          <li>Some sites block extension access via Content Security Policy</li>
+          <li>Local files require explicit permissions</li>
+        </ul>
+        <div class="detail-actions">
+          <a href="#" class="text-link" id="learnMoreLink">Learn more about permissions →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- URL Input Section -->
+    <div class="url-section">
+      <div class="input-group">
+        <label for="urlInput" class="input-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          Scan URL
+        </label>
+        <div class="input-wrapper">
+          <input 
+            type="text" 
+            id="urlInput" 
+            class="url-input" 
+            placeholder="https://example.com/page"
+            aria-describedby="urlHelp urlValidation"
+          >
+          <div class="input-icons">
+            <svg class="validation-icon hidden" id="validationIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <button class="clear-btn hidden" id="clearUrlBtn" aria-label="Clear URL">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p class="input-help" id="urlHelp">Enter a valid public webpage URL to scan</p>
+        <p class="input-validation hidden" id="urlValidation"></p>
+      </div>
+    </div>
+
+    <!-- Metrics Section -->
+    <div class="metrics-grid">
+      <!-- Risk Score -->
+      <div class="metric-card primary">
+        <div class="metric-header">
+          <span class="metric-label">Risk Score</span>
+          <button class="info-icon" data-tooltip="Combined threat level (0-100)" aria-label="Risk score information">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+          </button>
+        </div>
+        <div class="metric-value-large" id="riskScore">
+          <span class="score-number">0</span>
+          <span class="score-suffix">/100</span>
+        </div>
+        <div class="risk-bar">
+          <div class="risk-bar-fill" id="riskBarFill" style="width: 0%"></div>
+        </div>
+        <p class="metric-status" id="riskStatus">No active threats detected</p>
+      </div>
+
+      <!-- Threats Detected -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Threats</span>
+        </div>
+        <div class="metric-value" id="threatCount">0</div>
+        <p class="metric-help" id="threatHelp">Current page threats</p>
+      </div>
+
+      <!-- Detection Confidence -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Confidence</span>
+          <button class="info-icon" data-tooltip="Detection accuracy percentage" aria-label="Confidence information">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+          </button>
+        </div>
+        <div class="metric-value" id="confidence">--</div>
+        <p class="metric-help" id="confidenceHelp">Detection accuracy</p>
+      </div>
+
+      <!-- Last Scan -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Last Scan</span>
+        </div>
+        <div class="metric-value small" id="lastScan">Never</div>
+        <p class="metric-help" id="lastScanHelp">Most recent check</p>
+      </div>
+    </div>
+
+    <!-- Live Feed / Empty State -->
+    <div class="feed-section">
+      <div class="feed-header">
+        <h2 class="feed-title">Live Threat Feed</h2>
+        <span class="feed-badge" id="feedBadge">0 Active</span>
+      </div>
+
+      <!-- Content (shown when data available) -->
+      <div class="feed-content hidden" id="feedContent">
+        <div class="threat-list" id="threatList">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Empty State (shown when no data or restricted) -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <line x1="12" y1="11" x2="12" y2="7"/>
+            <line x1="12" y1="15" x2="12.01" y2="15"/>
+          </svg>
+        </div>
+        <h3 class="empty-title" id="emptyTitle">Scanning Restricted</h3>
+        <p class="empty-text" id="emptyText">
+          This page cannot be scanned. Chrome extensions are blocked on internal pages, browser settings, and some protected sites.
+        </p>
+        <div class="empty-suggestions">
+          <p class="suggestions-title">Try this:</p>
+          <ul class="suggestions-list">
+            <li>Navigate to a public website (e.g., news sites, blogs)</li>
+            <li>Open the dashboard to view past scan results</li>
+            <li>Check extension permissions in Chrome settings</li>
+          </ul>
+        </div>
+        <button class="cta-button" id="startScanBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+          </svg>
+          Start New Scan
+        </button>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-state hidden" id="loadingState">
+        <div class="spinner"></div>
+        <p class="loading-text">Scanning page for threats...</p>
+      </div>
+    </div>
+
+    <!-- Last Scan Summary (when available) -->
+    <div class="scan-summary hidden" id="scanSummary">
+      <div class="summary-header">
+        <h3>Last Scan Results</h3>
+        <span class="summary-time" id="summaryTime">2 minutes ago</span>
+      </div>
+      <div class="summary-stats">
+        <div class="summary-stat">
+          <span class="stat-label">Critical</span>
+          <span class="stat-value critical" id="criticalCount">0</span>
+        </div>
+        <div class="summary-stat">
+          <span class="stat-label">High</span>
+          <span class="stat-value high" id="highCount">0</span>
+        </div>
+        <div class="summary-stat">
+          <span class="stat-label">Medium</span>
+          <span class="stat-value medium" id="mediumCount">0</span>
+        </div>
+        <div class="summary-stat">
+          <span class="stat-label">Low</span>
+          <span class="stat-value low" id="lowCount">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <footer class="popup-footer">
+      <button class="nav-btn" id="dashboardBtn" data-tooltip="View analytics dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      
+      <button class="nav-btn primary" id="rescanBtn" data-tooltip="Scan current page">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+        </svg>
+        <span class="nav-label">Scan</span>
+      </button>
+      
+      <button class="nav-btn" id="optionsLink" data-tooltip="Extension settings">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 1v6m0 6v6M5.6 5.6l4.2 4.2m4.2 4.2l4.2 4.2M1 12h6m6 0h6M5.6 18.4l4.2-4.2m4.2-4.2l4.2-4.2"/>
+        </svg>
+        <span class="nav-label">Config</span>
+      </button>
+      
+      <button class="nav-btn" id="toggleHighlightBtn" data-tooltip="Toggle threat highlights">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span class="nav-label">View</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Tooltip -->
+  <div class="tooltip hidden" id="tooltip" role="tooltip"></div>
+
+  <script src="popup-new.js"></script>
+</body>
+</html>

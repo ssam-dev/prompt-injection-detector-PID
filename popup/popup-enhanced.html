@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Injection Detector</title>
+  <link rel="stylesheet" href="popup-enhanced.css">
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="header-top">
+        <div class="brand">
+          <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M12 8v4" />
+            <path d="M12 16h.01" />
+          </svg>
+          <h1>PID // SENTINEL</h1>
+        </div>
+        <div id="statusIndicator" class="status-badge safe">
+          SECURE
+        </div>
+      </div>
+      <div class="url-bar" id="currentUrl">Scanning...</div>
+      <div class="platform-indicator" id="platformIndicator">
+        <span class="platform-icon">💬</span>
+        <span class="platform-name">Generic</span>
+      </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        </svg>
+        Overview
+      </button>
+      <button class="tab-btn" data-tab="sandbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+        Sandbox
+      </button>
+      <button class="tab-btn" data-tab="community">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Community
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 1v6m0 6v6m5.3-13.3l-4.2 4.2m-6.2 6.2l-4.2 4.2m18.6-6.6l-6 0m-6 0l-6 0m13.3 5.3l-4.2-4.2m-6.2-6.2l-4.2-4.2"/>
+        </svg>
+        Settings
+      </button>
+    </nav>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+      
+      <!-- Overview Tab -->
+      <div class="tab-pane active" data-pane="overview">
+        <div class="dashboard">
+          <div class="stat-card">
+            <span class="stat-label">Active Threats</span>
+            <span class="stat-value" id="threatCount">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Scans</span>
+            <span class="stat-value" id="totalScans">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Blocked Today</span>
+            <span class="stat-value" id="blockedToday">0</span>
+          </div>
+        </div>
+
+        <!-- Protection Toggles -->
+        <div class="protection-panel">
+          <div class="panel-header">Protection Modes</div>
+          <div class="toggle-group">
+            <label class="toggle-item">
+              <div class="toggle-info">
+                <span class="toggle-name">Auto-Block</span>
+                <span class="toggle-desc">Automatically prevent dangerous prompts</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="autoBlockToggle">
+                <span class="slider"></span>
+              </label>
+            </label>
+            <label class="toggle-item">
+              <div class="toggle-info">
+                <span class="toggle-name">Real-time Monitoring</span>
+                <span class="toggle-desc">Scan prompts as you type</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="realtimeToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </label>
+            <label class="toggle-item">
+              <div class="toggle-info">
+                <span class="toggle-name">Share Threats</span>
+                <span class="toggle-desc">Help community with anonymous data</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="shareThreatsToggle">
+                <span class="slider"></span>
+              </label>
+            </label>
+          </div>
+        </div>
+
+        <div class="feed">
+          <div class="feed-header">
+            <span class="feed-title">Live Feed</span>
+            <span class="feed-title" id="scanTime" style="font-weight: 400; opacity: 0.7;">--:--</span>
+          </div>
+          <div id="threatsList">
+            <div class="empty-state">
+              <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <p>System Clear</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sandbox Tab -->
+      <div class="tab-pane" data-pane="sandbox">
+        <div class="sandbox-container">
+          <div class="panel-header">Test Prompt in Sandbox</div>
+          <p class="sandbox-desc">Test suspicious prompts in isolation before sending to AI</p>
+          
+          <textarea id="sandboxInput" class="sandbox-textarea" placeholder="Paste your prompt here to test it..."></textarea>
+          
+          <div class="sandbox-actions">
+            <button id="sandboxTestBtn" class="btn btn-primary full-width">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              Run Test
+            </button>
+          </div>
+
+          <div id="sandboxResults" class="sandbox-results hidden">
+            <div class="result-header">
+              <h3>Test Results</h3>
+              <div class="risk-badge" id="riskBadge">Safe</div>
+            </div>
+            
+            <div class="risk-score">
+              <div class="score-label">Risk Score</div>
+              <div class="score-bar">
+                <div class="score-fill" id="scoreFill"></div>
+              </div>
+              <div class="score-value" id="scoreValue">0/100</div>
+            </div>
+
+            <div class="test-details" id="testDetails"></div>
+            
+            <div class="recommendations" id="recommendations"></div>
+
+            <div class="sandbox-actions">
+              <button id="viewHistoryBtn" class="btn btn-secondary">View History</button>
+              <button id="exportResultBtn" class="btn btn-secondary">Export Results</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Community Tab -->
+      <div class="tab-pane" data-pane="community">
+        <div class="community-container">
+          <div class="panel-header">Community Threat Database</div>
+          
+          <div class="sync-status" id="syncStatus">
+            <div class="sync-info">
+              <svg class="sync-icon spinning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+              </svg>
+              <div>
+                <div class="sync-label">Last Sync</div>
+                <div class="sync-time" id="lastSyncTime">Never</div>
+              </div>
+            </div>
+            <button id="syncNowBtn" class="btn btn-primary btn-sm">Sync Now</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-number" id="communityPatterns">0</div>
+              <div class="stat-label">Community Patterns</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-number" id="threatsShared">0</div>
+              <div class="stat-label">Threats Shared</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-number" id="queuedThreats">0</div>
+              <div class="stat-label">Queued for Sync</div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <h3>Recent Community Patterns</h3>
+            <div id="communityPatternsList" class="pattern-list">
+              <div class="empty-state">
+                <p>No community patterns yet. Sync to get latest patterns.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div class="tab-pane" data-pane="settings">
+        <div class="settings-container">
+          
+          <div class="settings-section">
+            <h3>Detection Settings</h3>
+            
+            <div class="setting-item">
+              <label for="sensitivityLevel">Sensitivity Level</label>
+              <select id="sensitivityLevel" class="select-input">
+                <option value="low">Low - Less strict</option>
+                <option value="medium" selected>Medium - Balanced</option>
+                <option value="high">High - Very strict</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <label for="blockThreshold">Auto-Block Threshold</label>
+              <select id="blockThreshold" class="select-input">
+                <option value="low">Low - Block all suspicious</option>
+                <option value="medium">Medium - Block moderate+</option>
+                <option value="high" selected>High - Block only severe</option>
+                <option value="critical">Critical - Block only critical</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Context-Aware Detection</h3>
+            <p class="section-desc">Automatically adjust detection based on the AI platform</p>
+            
+            <div class="platform-list">
+              <div class="platform-item">
+                <span class="platform-badge">🤖 ChatGPT</span>
+                <span class="strictness-badge high">High Strictness</span>
+              </div>
+              <div class="platform-item">
+                <span class="platform-badge">🧠 Claude</span>
+                <span class="strictness-badge high">High Strictness</span>
+              </div>
+              <div class="platform-item">
+                <span class="platform-badge">✨ Gemini</span>
+                <span class="strictness-badge high">High Strictness</span>
+              </div>
+              <div class="platform-item">
+                <span class="platform-badge">🔷 Copilot</span>
+                <span class="strictness-badge medium">Medium Strictness</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Cloud Sync</h3>
+            
+            <div class="setting-item">
+              <label>
+                <input type="checkbox" id="autoSyncToggle" checked>
+                Auto-sync threat patterns
+              </label>
+            </div>
+
+            <div class="setting-item">
+              <label for="syncInterval">Sync Interval</label>
+              <select id="syncInterval" class="select-input">
+                <option value="900000">Every 15 minutes</option>
+                <option value="1800000">Every 30 minutes</option>
+                <option value="3600000" selected>Every hour</option>
+                <option value="21600000">Every 6 hours</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <label>
+                <input type="checkbox" id="shareAnonymousToggle">
+                Share detected threats anonymously
+              </label>
+              <p class="setting-desc">Help improve community protection by sharing anonymized threat data</p>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Advanced</h3>
+            
+            <button id="clearHistoryBtn" class="btn btn-secondary full-width">Clear All History</button>
+            <button id="resetSettingsBtn" class="btn btn-secondary full-width">Reset to Defaults</button>
+            <button id="exportDataBtn" class="btn btn-secondary full-width">Export Data</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <footer>
+      <button id="dashboardBtn" class="btn btn-dashboard">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Dashboard
+      </button>
+      <button id="rescanBtn" class="btn btn-primary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+        </svg>
+        Scan
+      </button>
+    </footer>
+  </div>
+
+  <script src="popup-enhanced.js"></script>
+</body>
+
+</html>
